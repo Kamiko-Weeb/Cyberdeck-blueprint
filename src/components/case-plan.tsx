@@ -27,7 +27,7 @@ type Spot = {
 // px = X0 + (x_mm + 217.5)   |   py = BASE_Y + (z_mm + 146.3)
 const BASE_SPOTS: Spot[] = [
   { id: "bag", x: 140, y: 488.8, w: 165, h: 47, label: "LIPO + BAG" },
-  { id: "pi", x: 315, y: 494.3, w: 85, h: 56, label: "PI 5", sub: "+ cooler + NVMe HAT" },
+  { id: "pi", x: 315, y: 494.3, w: 85, h: 56, label: "PI 5", sub: "+ cooler + NVMe" },
   { id: "buck", x: 403, y: 477.8, w: 65, h: 45, label: "BUCK 1" },
   { id: "buck2", x: 472, y: 477.8, w: 65, h: 45, label: "BUCK 2" },
   { id: "switch", x: 540.5, y: 476.3, w: 22, h: 40, label: "SW + FUSE", labelAbove: true },
@@ -240,7 +240,7 @@ export function CasePlan({
             ≈427 × 285
           </text>
 
-          <text x={X0 + W / 2} y={BASE_Y - SHELL - 6} textAnchor="middle" className="fill-subtle" style={dsp(10, "0.16em")}>
+          <text x={X0} y={BASE_Y - SHELL - 6} className="fill-subtle" style={dsp(10, "0.16em")}>
             HINGE EDGE
           </text>
           <text
@@ -253,17 +253,17 @@ export function CasePlan({
             FRONT · LATCHES · HANDLE
           </text>
 
-          <text x={315} y={571} className="fill-ok" style={dsp(10, "0.14em")}>
+          <text x={315} y={581} className="fill-ok" style={dsp(10, "0.14em")}>
             ↑ FAN EXHAUST
           </text>
-          <text x={315} y={585} className="fill-subtle" style={small}>
+          <text x={315} y={595} className="fill-subtle" style={small}>
             Keep clear above the cooler.
           </text>
-          <text x={315} y={599} className="fill-subtle" style={small}>
+          <text x={315} y={609} className="fill-subtle" style={small}>
             Vent holes land in Fusion 360.
           </text>
 
-          <text x={X0 + W / 2} y={806} textAnchor="middle" className="fill-subtle" style={small}>
+          <text x={X0 + W / 2} y={822} textAnchor="middle" className="fill-subtle" style={small}>
             Keyboard takes the front 141 mm, leaving ~150 mm at the back for everything else.
           </text>
         </svg>

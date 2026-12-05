@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { Activity, Box, Boxes, List, Shield, Workflow, X } from "lucide-react";
 import { NODES, type NodeId } from "@/lib/deck";
 import { Button } from "@/components/ui/button";
@@ -46,7 +46,7 @@ export function DeckApp() {
     if (id && mobile === true) setSheetOpen(true);
   };
 
-  const title = useMemo(() => (selected ? NODES[selected].short : "Overview"), [selected]);
+  const title = selected ? NODES[selected].short : "Overview";
 
   return (
     <div className="min-h-dvh bg-bg text-fg">
@@ -161,7 +161,7 @@ export function DeckApp() {
 
       <Sheet open={mobile === true && sheetOpen && Boolean(selected)} onOpenChange={setSheetOpen}>
         <SheetContent side="bottom" title={title}>
-          <Inspector selected={selected} />
+          {selected ? <Inspector selected={selected} /> : null}
         </SheetContent>
       </Sheet>
     </div>

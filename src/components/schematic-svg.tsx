@@ -69,6 +69,12 @@ const WIRES: WireDraw[] = [
     nodes: ["lipo", "buck", "buck2"],
   },
   {
+    id: "w-gnd-hub",
+    d: "M820 360 H835 a5 5 0 0 1 10 0 H900 V400",
+    kind: "gnd",
+    nodes: ["lipo", "hub"],
+  },
+  {
     // the a5 arc is a hop: this line crosses the ground without joining it
     id: "w-fuse-buck2",
     d: "M608 148 V215 a5 5 0 0 1 0 10 V318 H620",

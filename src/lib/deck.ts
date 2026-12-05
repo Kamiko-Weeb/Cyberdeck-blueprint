@@ -967,20 +967,20 @@ export const SAFETY_RULES = [
     body: "The pack can dump enormous current into a short and can ignite. It lives in the fireproof bag. It is charged on the B6, attended, never inside a closed Pelican.",
   },
   {
-    title: "Fuse before the buck",
-    body: "Circuit order is pack → switch → 5–7.5 A ATC → buck → Pi. Do not reorder. A fuse on the 5 V side does not protect a pack-side short.",
+    title: "Fuse before the split",
+    body: "Circuit order is pack → switch → 7.5 A ATC → three-way split: buck 1 to the Pi, buck 2 to the screen, battery to the hub. Do not reorder. The one fuse protects all three branches. A fuse on the 5 V side does not protect a pack-side short.",
   },
   {
     title: "Switch the positive only",
     body: "The marine toggle breaks 11.1 V red. Black ground is continuous. Switching ground leaves the pack positive live on every terminal inside the case.",
   },
   {
-    title: "Measure 5.1 V before the Pi",
-    body: "The DROK is adjustable and its USB jack may be a fast-charge port. A 9 V QC blip will destroy the Pi 5. Meter the screw terminals every time you touch the pot.",
+    title: "Measure both bucks first",
+    body: "Both DROKs are adjustable and their USB jacks may be fast-charge ports. A 9 V QC blip will destroy the Pi 5 or the screen. Meter each buck's screw terminals before anything is plugged in, and again every time you touch its pot.",
   },
   {
     title: "18 AWG for power, 22 AWG for signals",
-    body: "Battery, switch, fuse, buck, Pi, and hub power are 18 AWG silicone. 22 AWG is GPIO only. Heat-shrink every soldered joint.",
+    body: "Battery, switch, fuse, both bucks and the hub power run are 18 AWG silicone. 22 AWG is GPIO only. Heat-shrink every soldered joint.",
   },
   {
     title: "Active cooler + vents",
@@ -1026,11 +1026,6 @@ export const WIRE_LEGEND: { kind: WireKind; label: string; hint: string }[] = [
   { kind: "optional", label: "Deferred", hint: "Dashed · not in v1" },
 ];
 
-export function wiresFor(id: NodeId | null) {
-  if (!id) return WIRES;
-  return WIRES.filter((w) => w.from === id || w.to === id);
-}
-
 export function relatedNodes(id: NodeId | null): Set<NodeId> {
   const set = new Set<NodeId>();
   if (!id) return set;
@@ -1043,5 +1038,3 @@ export function relatedNodes(id: NodeId | null): Set<NodeId> {
   }
   return set;
 }
-
-export const NODE_LIST = Object.values(NODES);

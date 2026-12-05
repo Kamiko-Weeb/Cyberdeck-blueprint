@@ -1,7 +1,6 @@
 import { AlertTriangle, Cable, PlugZap, Shield } from "lucide-react";
 import { NODES, WIRES, type NodeId } from "@/lib/deck";
 import { Badge } from "@/components/ui/badge";
-import { Separator } from "@/components/ui/separator";
 import { cad } from "@/lib/utils";
 
 const KIND_BADGE = {
@@ -20,30 +19,7 @@ const STATUS_BADGE = {
   deferred: "default",
 } as const;
 
-export function Inspector({ selected }: { selected: NodeId | null }) {
-  if (!selected) {
-    return (
-      <div className="space-y-5 p-5">
-        <p className="font-display text-xs font-semibold uppercase tracking-[0.2em] text-subtle">
-          Inspector
-        </p>
-        <h2 className="font-display text-3xl font-semibold tracking-wide text-fg">Select a block</h2>
-        <p className="text-sm leading-relaxed text-muted">
-          Click any device on the schematic to see how it is wired, which gauge to use, and the
-          mistakes that kill a Pi 5 or a 3S pack. The 11.1 V path reads left to right. USB hangs
-          under the hub.
-        </p>
-        <Separator />
-        <ul className="space-y-3 text-sm text-muted">
-          <li>Red 18 AWG is switched, fused pack-positive.</li>
-          <li>Black 18 AWG is unswitched ground.</li>
-          <li>Sage is the 5.1 V rail after the buck.</li>
-          <li>Dashed blocks are optional or deferred.</li>
-        </ul>
-      </div>
-    );
-  }
-
+export function Inspector({ selected }: { selected: NodeId }) {
   const node = NODES[selected];
   const wires = WIRES.filter((w) => w.from === selected || w.to === selected);
 

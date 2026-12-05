@@ -18,9 +18,9 @@ export function SafetyPanel() {
           First power-on is a procedure, not a moment
         </h3>
         <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm leading-relaxed text-fg/90">
-          <li>Switch off. Pi USB-C unplugged. Meter on buck VOUT.</li>
-          <li>Mate EC5. Switch on. Confirm 5.10–5.15 V. Switch off.</li>
-          <li>Land USB-C. Case open. Pack in the bag. Switch on.</li>
+          <li>Switch off. Pi and screen USB-C unplugged. Meter ready.</li>
+          <li>Mate EC5. Switch on. Meter buck 1 VOUT, then buck 2 VOUT. Both must read 5.10–5.15 V. Switch off.</li>
+          <li>Land the Pi USB-C on buck 1 and the screen USB-C on buck 2. Case open. Pack in the bag. Switch on.</li>
           <li>Confirm the hub enumerates, the panel lights, the cooler spins.</li>
           <li>If anything smells, sags below 5.0 V, or the SoC races past 85 °C — switch off.</li>
         </ol>
