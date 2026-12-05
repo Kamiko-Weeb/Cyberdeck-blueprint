@@ -21,22 +21,33 @@ type Spot = {
   h: number;
   label: string;
   sub?: string;
-  labelAbove?: boolean;
+  labelBelow?: boolean;
 };
 
 // px = X0 + (x_mm + 217.5)   |   py = BASE_Y + (z_mm + 146.3)
 const BASE_SPOTS: Spot[] = [
   { id: "bag", x: 140, y: 488.8, w: 165, h: 47, label: "LIPO + BAG" },
   { id: "pi", x: 315, y: 494.3, w: 85, h: 56, label: "PI 5", sub: "+ cooler + NVMe" },
-  { id: "buck", x: 403, y: 477.8, w: 65, h: 45, label: "BUCK 1" },
-  { id: "buck2", x: 472, y: 477.8, w: 65, h: 45, label: "BUCK 2" },
-  { id: "switch", x: 540.5, y: 476.3, w: 22, h: 40, label: "SW + FUSE", labelAbove: true },
+  { id: "switch", x: 140, y: 544.3, w: 50, h: 30, label: "FUSE + SW", labelBelow: true },
+  { id: "alarm", x: 198.5, y: 544.3, w: 41, h: 23, label: "ALARM", labelBelow: true },
+  { id: "gps", x: 249.5, y: 544.3, w: 52, h: 38, label: "GPS" },
+  { id: "buck", x: 403, y: 477.8, w: 65, h: 45, label: "BUCK" },
+  { id: "pd", x: 472.5, y: 482.8, w: 70, h: 35, label: "PD CONV" },
   { id: "hub", x: 410.5, y: 527.3, w: 120, h: 45, label: "USB HUB" },
   { id: "keyboard", x: 170.5, y: 627.6, w: 354, h: 141, label: "K400 PARK" },
 ];
 
 const LID_SPOTS: Spot[] = [
-  { id: "display", x: 167.5, y: 127.3, w: 360, h: 230, label: "CROWVI 15.6 IN PANEL" },
+  { id: "display", x: 169.3, y: 137.1, w: 356.4, h: 210.5, label: "MSI 15.6 IN TOUCH PANEL" },
+];
+
+// 75 x 75 mm VESA pattern, assumed centred on the panel back. The printed
+// plate bolts here, then to the lid bosses.
+const VESA: [number, number][] = [
+  [310, 204.8],
+  [385, 204.8],
+  [310, 279.8],
+  [385, 279.8],
 ];
 
 // Five moulded bosses dimensioned on the Pelican lid drawing, offset from the
@@ -145,9 +156,8 @@ function Plan({
               strokeWidth={on ? 2 : 1}
             />
             <text
-              x={s.labelAbove ? s.x + s.w / 2 : s.x + 9}
-              y={s.labelAbove ? s.y - 7 : s.y + 17}
-              textAnchor={s.labelAbove ? "middle" : "start"}
+              x={s.labelBelow ? s.x : s.x + 9}
+              y={s.labelBelow ? s.y + s.h + 12 : s.y + 17}
               className={on ? "fill-accent" : "fill-muted"}
               style={dsp(11, "0.1em")}
             >
@@ -253,14 +263,21 @@ export function CasePlan({
             FRONT · LATCHES · HANDLE
           </text>
 
-          <text x={315} y={581} className="fill-ok" style={dsp(10, "0.14em")}>
-            ↑ FAN EXHAUST
+          {VESA.map(([vx, vy], i) => (
+            <circle key={i} cx={vx} cy={vy} r={2.5} fill="none" pointerEvents="none" className="stroke-accent" strokeWidth={1.2} />
+          ))}
+          <text x={347.5} y={296} textAnchor="middle" pointerEvents="none" className="fill-subtle" style={small}>
+            VESA 75 × 75 · screen plate
           </text>
-          <text x={315} y={595} className="fill-subtle" style={small}>
-            Keep clear above the cooler.
+
+          <text x={315} y={587} className="fill-ok" style={dsp(10, "0.14em")}>
+            ↑ KEEP FAN CLEAR
           </text>
-          <text x={315} y={609} className="fill-subtle" style={small}>
-            Vent holes land in Fusion 360.
+          <text x={315} y={601} className="fill-subtle" style={small}>
+            Runs lid-open only. Heat leaves
+          </text>
+          <text x={315} y={615} className="fill-subtle" style={small}>
+            through the open lid. No holes.
           </text>
 
           <text x={X0 + W / 2} y={822} textAnchor="middle" className="fill-subtle" style={small}>

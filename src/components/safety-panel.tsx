@@ -19,10 +19,12 @@ export function SafetyPanel() {
         </h3>
         <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm leading-relaxed text-fg/90">
           <li>Switch off. Pi and screen USB-C unplugged. Meter ready.</li>
-          <li>Mate EC5. Switch on. Meter buck 1 VOUT, then buck 2 VOUT. Both must read 5.10–5.15 V. Switch off.</li>
-          <li>Land the Pi USB-C on buck 1 and the screen USB-C on buck 2. Case open. Pack in the bag. Switch on.</li>
+          <li>Alarm on the balance lead, set to 3.5 V per cell. Check it reads all three cells.</li>
+          <li>Mate EC5. Switch on. Meter the DROK screw terminals. They must read 5.10–5.15 V. Switch off.</li>
+          <li>Land the Pi USB-C on the buck and the PD converter USB-C on the screen. Lid open. Pack in the bag. Switch on.</li>
           <li>Confirm the hub enumerates, the panel lights, the cooler spins.</li>
-          <li>If anything smells, sags below 5.0 V, or the SoC races past 85 °C — switch off.</li>
+          <li>If anything smells, sags below 5.0 V, the alarm beeps, or the SoC passes 85 °C, shut down and switch off.</li>
+          <li>To finish: shut down from the OS, wait for the green LED to stop, then flip the switch.</li>
         </ol>
       </article>
     </div>

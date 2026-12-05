@@ -8,7 +8,6 @@ const DOT: Record<WireKind, string> = {
   usb: "bg-wire-usb",
   hdmi: "bg-wire-hdmi",
   fan: "bg-wire-fan",
-  optional: "bg-wire-opt",
 };
 
 export function WireLegend() {

@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>CYBERDECK — 3D Layout</title>
+    <title>CYBERDECK · 3D Layout</title>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link
       rel="stylesheet"
@@ -371,7 +371,7 @@
         <div id="legend">
           <span><i style="background:#c45c4a"></i>Battery +</span>
           <span><i style="background:#6e6f64"></i>Ground</span>
-          <span><i style="background:#b8956a"></i>5V regulated</span>
+          <span><i style="background:#b8956a"></i>Regulated (5.1V, USB-C PD)</span>
           <span><i style="background:#7d9b82"></i>Data / video</span>
         </div>
         <div id="card" hidden>
@@ -430,7 +430,7 @@
         {
           id: "pi",
           model: { url: "/models/pi.glb", yFrom: 0, standoff: 16, color: 0x2c6b45 },
-          desc: [{"h": "What it does", "t": "The computer. Runs the operating system and serves the offline Wikipedia, maps and first aid references."}, {"h": "How it works", "t": "A quad-core Arm board that wants a stable 5V and can pull several amps under load, which is what sizes the converter. The Active Cooler is a heatsink and fan that clips onto the board and is driven straight off the Pi's fan header, spinning up as the die temperature climbs."}, {"h": "Why it is here", "t": "Centre zone, on M2.5 standoffs. The Pi 5's mounting holes are 2.5mm, not the M3 most kits ship with. The fan exhausts upward, so nothing solid can sit directly on top of it."}],
+          desc: [{"h": "What it does", "t": "The computer. Runs the operating system and serves the offline Wikipedia, maps and first aid references."}, {"h": "How it works", "t": "A quad-core Arm board that wants a stable 5V and can pull several amps under load, which is what sizes the converter. The Active Cooler is a heatsink and fan that clips onto the board and is driven straight off the Pi's fan header, spinning up as the die temperature climbs."}, {"h": "Why it is here", "t": "Centre zone, on M2.5 standoffs. The Pi 5's mounting holes are 2.5mm, not the M3 most kits ship with. The fan pulls air from above, so nothing solid can sit directly on top of it."}],
           name: "Raspberry Pi 5",
           color: "#7d9b82",
           size: [85, 21, 56],
@@ -438,7 +438,7 @@
           in: "base",
           est: false,
           spec: "85 × 56mm board · ~30mm tall with cooler",
-          note: "Centre zone on M2.5 standoffs, with the NVMe Base underneath. The cooler exhausts upward, so nothing solid goes directly above it.",
+          note: "Centre zone on M2.5 standoffs, with the NVMe Base underneath. Keep the space above the cooler clear.",
         },
         {
           id: "cooler",
@@ -453,30 +453,30 @@
           desc: [
             { h: "What it does", t: "Keeps the Pi 5 off its thermal limit. Without it the board throttles under sustained load, which is exactly what serving Wikipedia and rendering maps looks like." },
             { h: "How it works", t: "An aluminium fin stack bolted through the Pi's two mounting holes, with a blower driven from the board's fan header. The Pi reads its own die temperature and ramps the fan, so there is no separate control or power tap." },
-            { h: "Why it is here", t: "It sits directly on the board over the SoC and rises about 10mm above it, still shorter than the Ethernet and USB connectors. The fan draws in from above and exhausts sideways through the fins, so the space over it has to stay clear." },
+            { h: "Why it is here", t: "It sits directly on the board over the SoC and rises about 10mm above it, still shorter than the Ethernet and USB connectors. The fan draws air in from above and pushes it out sideways through the fins, so the space over it has to stay clear." },
           ],
-          note: "Do not bury this in foam. It is the one component whose whole job is moving air.",
+          note: "Do not bury this in foam. The deck only runs with the lid open, so its heat escapes through the open lid.",
         },
         {
           id: "nvme",
-          desc: [{"h": "What it does", "t": "Storage. Holds the OS plus the offline payload: Wikipedia with images runs around 110GB through Kiwix, then maps and survival guides on top."}, {"h": "How it works", "t": "The Pimoroni NVMe Base breaks out the Pi 5's single PCIe lane to an M.2 slot. That lane is Gen2 x1, roughly 450 to 500MB/s, so the Pi cannot use the drive's PCIe 4.0 speed. It was chosen on price. The Pi boots directly off it. A 32GB microSD is kept as a backup boot card only."}, {"h": "Why it is here", "t": "An internal drive is more rugged than an external USB SSD: no cable to shake loose, no separate box rattling around. The Optimus 5100 is 2280, and the official Pi HAT+ only takes 2230 or 2242, so the Pimoroni NVMe Base is used instead."}],
-          name: "NVMe Base + SanDisk 500GB",
+          desc: [{"h": "What it does", "t": "Storage. Holds the OS plus the offline payload: Wikipedia with images runs around 110GB through Kiwix, then maps and survival guides on top."}, {"h": "How it works", "t": "The Pimoroni NVMe Base breaks out the Pi 5's single PCIe lane to an M.2 slot. That lane is Gen2 x1, roughly 450 to 500MB/s, so the Pi sets the speed, not the Gen3 drive. The Pi boots directly off it. A 32GB microSD is kept as a backup boot card only."}, {"h": "Why it is here", "t": "An internal drive is more rugged than an external USB SSD: no cable to shake loose, no separate box rattling around. The TEAMGROUP MP33 is 2280, and the official Pi HAT+ only takes 2230 or 2242, so the Pimoroni NVMe Base is used instead. The MP33 is on Pimoroni's tested drive list."}],
+          name: "NVMe Base + TEAMGROUP 512GB",
           color: "#7d9b82",
           size: [65, 10, 56],
           pos: [10, FLOOR_Y + 5, -100],
           in: "base",
           est: true,
           spec: "2280 drive on a PCIe HAT",
-          note: "SanDisk Optimus 5100 500GB on a Pimoroni NVMe Base. The Base mounts under the Pi, which keeps the cooler clear.",
+          note: "TEAMGROUP MP33 512GB on a Pimoroni NVMe Base. The Base mounts under the Pi, which keeps the cooler clear.",
         },
         {
           id: "buck",
           desc: [
             { h: "What it does", t: "Turns the battery's moving 9 to 12.6V into a steady 5.1V for the Pi and its NVMe SSD. Nothing else is on this rail." },
             { h: "How it works", t: "A switching step-down regulator. It chops the input on and off at high frequency and filters the result back into a lower average voltage, which is far more efficient than a linear regulator that would burn the difference off as heat. Step-down rather than step-up because the pack sits above 5V for its entire discharge curve." },
-            { h: "Why it is here", t: "Right zone with the rest of the power electronics, beside buck 2. It runs warm under load, so it needs air around it rather than being buried against foam." },
+            { h: "Why it is here", t: "Right zone with the rest of the power electronics, beside the PD converter. It runs warm under load, so it needs air around it rather than being buried against foam." },
           ],
-          name: "DROK buck 1 (Pi)",
+          name: "DROK buck (Pi)",
           color: "#b8956a",
           size: [65, 25, 45],
           pos: [88, FLOOR_Y + 12.5, -122],
@@ -486,24 +486,24 @@
           note: "Feeds only the Pi and its SSD. Gets warm under load, so leave air around it.",
         },
         {
-          id: "buck2",
+          id: "pd",
           desc: [
-            { h: "What it does", t: "Gives the screen its own steady 5.1V, so the screen cannot pull down the Pi's supply." },
-            { h: "How it works", t: "The same DROK module as buck 1, fed from the same fused battery split. Its output runs to the screen's USB-C power port through the lid hinge." },
-            { h: "Why it is here", t: "Beside buck 1 in the right zone. Same model, so one spare covers both." },
+            { h: "What it does", t: "Powers the screen over USB-C PD, separate from the Pi's buck, so the screen cannot pull down the Pi's supply." },
+            { h: "How it works", t: "It takes 10 to 30V from the switched, fused battery split and agrees the voltage with the screen over USB-C. There is nothing to adjust. It is reverse-polarity and short-circuit protected." },
+            { h: "Why it is here", t: "Right zone, beside the buck. The right-angle USB-C plug lies flat where it meets the screen in the lid." },
           ],
-          name: "DROK buck 2 (screen)",
+          name: "Konnected PD converter (screen)",
           color: "#b8956a",
-          size: [65, 25, 45],
-          pos: [157, FLOOR_Y + 12.5, -122],
+          size: [70, 16, 35],
+          pos: [160, FLOOR_Y + 8, -122],
           in: "base",
           est: true,
-          spec: "9-36V in → 5.1V out · screen",
-          note: "Feeds only the screen. Gets warm under load, so leave air around it.",
+          spec: "10-30V in → USB-C PD · 65W",
+          note: "Feeds only the screen. Its USB-C lead crosses the hinge to one of the screen's USB-C ports.",
         },
         {
           id: "hub",
-          desc: [{"h": "What it does", "t": "Expands the Pi's USB ports. Three USB-A ports carry data: screen touch, the K400 dongle and the ESP32-S3. The other two USB-A and two USB-C ports are charge-only."}, {"h": "How it works", "t": "It takes battery voltage (11.1 to 12.6V) on its barrel jack, straight from the fused split, so it never draws from the Pi. The stock adapter is believed to be 12V 2A; confirm the adapter label."}, {"h": "Why it is here", "t": "It is the longest item in the right zone, and its footprint is the reason storage moved onto the Pi instead of sitting beside it as an external drive."}],
+          desc: [{"h": "What it does", "t": "Expands the Pi's USB ports. Three USB-A ports carry data: screen touch, the K400 dongle and the ESP32-S3. The other two USB-A and two USB-C ports are charge-only."}, {"h": "How it works", "t": "It takes battery voltage (11.1 to 12.6V) on its barrel jack, from the switched, fused split through a 5.5 x 2.1mm pigtail, so it never draws from the Pi. The stock adapter is believed to be 12V 2A; confirm the adapter label."}, {"h": "Why it is here", "t": "It is the longest item in the right zone, and its footprint is the reason storage moved onto the Pi instead of sitting beside it as an external drive."}],
           name: "UGREEN 7-port USB hub",
           color: "#b8956a",
           size: [120, 25, 45],
@@ -515,15 +515,39 @@
         },
         {
           id: "switch",
-          desc: [{"h": "What it does", "t": "Master power cut, plus overcurrent protection for the whole deck."}, {"h": "How it works", "t": "Both sit on the positive line only; ground runs straight through untouched. The fuse opens if current climbs past its rating, protecting the wiring and the pack in a short. Order matters and does not change: battery, switch, fuse, then the split to both bucks and the hub."}, {"h": "Why it is here", "t": "Near the right wall so it could later reach a panel mount, if you ever decide to breach the case. Until then everything stays sealed."}],
-          name: "Switch + inline fuse",
+          desc: [{"h": "What it does", "t": "Overcurrent protection and the master power cut for the whole deck."}, {"h": "How it works", "t": "Both sit on the positive line only. Ground runs straight through. The fuse comes first, as close to the pack as possible, so a short anywhere after it blows the fuse. Order: battery, fuse, switch, then the split to the buck, the PD converter and the hub."}, {"h": "Why it is here", "t": "Left zone, right next to the battery, so the unfused run stays short. The switch is inside the case, so no holes are drilled in the Pelican."}],
+          name: "Fuse + master switch",
           color: "#b8956a",
-          size: [22, 22, 40],
-          pos: [204, FLOOR_Y + 11, -126],
+          size: [50, 22, 30],
+          pos: [-182.5, FLOOR_Y + 11, -63],
           in: "base",
           est: true,
           spec: "Positive line only",
-          note: "Battery → switch → fuse → three-way split. Ground runs straight through, untouched.",
+          note: "Battery → fuse → switch → three-way split. Ground runs straight through, untouched.",
+        },
+        {
+          id: "alarm",
+          desc: [{"h": "What it does", "t": "Beeps before the pack drains too low. When it beeps, shut down and stop."}, {"h": "How it works", "t": "It plugs into the battery's balance lead and reads each cell. Set it to about 3.5V per cell. Never run the pack below 3.0V per cell."}, {"h": "Why it is here", "t": "Next to the battery, on the short balance lead, where you can hear it."}],
+          name: "LiPo low-voltage alarm",
+          color: "#c45c4a",
+          size: [41, 11, 23],
+          pos: [-128.5, FLOOR_Y + 5.5, -66.5],
+          in: "base",
+          est: true,
+          spec: "Balance lead · set 3.5V/cell",
+          note: "Fit and test it before first power-on. The second one in the 2-pack is a spare.",
+        },
+        {
+          id: "gps",
+          desc: [{"h": "What it does", "t": "Shows your position on the offline maps, with no cell service."}, {"h": "How it works", "t": "A USB GPS receiver. The Pi reads it like any USB device. Its cable is long enough to set it on top of the case."}, {"h": "Why it is here", "t": "Stowed in the left zone when packed. In use it sits on top of the case so it can see the sky."}],
+          name: "VK-162 USB GPS",
+          color: "#6f7f9b",
+          size: [52, 17, 38],
+          pos: [-72, FLOOR_Y + 8.5, -59],
+          in: "base",
+          est: true,
+          spec: "USB · on a Pi port",
+          note: "Plugs into a Pi USB port, not the hub.",
         },
         {
           id: "keyboard",
@@ -557,15 +581,15 @@
         },
         {
           id: "screen",
-          desc: [{"h": "What it does", "t": "The display, and the second input method through its touch layer."}, {"h": "How it works", "t": "Mini-HDMI carries video from the Pi's micro-HDMI output, a USB line carries the 10-point touch data back to a hub data port, and buck 2 feeds 5.1V into its USB-C power port. The Pi 5's own USB-C port is power input only with no DisplayPort alt mode, so the one-cable USB-C setup in the marketing does not apply. Three cables cross the hinge."}, {"h": "Why it is here", "t": "It fills the lid. A kilogram hanging up there loads the hinge every time the case opens, so the bracket needs to spread that across the lid face rather than four small points. At 300 nits it will also be hard to read in direct sun, which is what the printed hood is for."}],
-          name: "CrowVi 15.6\" touchscreen",
+          desc: [{"h": "What it does", "t": "The display, and the second input method through its 10-point touch."}, {"h": "How it works", "t": "Mini-HDMI carries video from the Pi's micro-HDMI port. One USB-C takes PD power from the Konnected converter. The other USB-C carries touch data to a hub data port. The Pi 5's own USB-C is power input only, so the one-cable USB-C setup in the marketing does not apply. Three cables cross the hinge."}, {"h": "Why it is here", "t": "It fills the lid. A printed plate bolts to its 75mm VESA holes and fixes to the lid bosses, with the kickstand removed. At 250 nits it is hard to read in direct sun, which is what the printed hood is for."}],
+          name: "MSI Pro MP161E6T 15.6\" touch",
           color: "#d5d8ce",
-          size: [360, 10, 230],
-          pos: [0, LID_INNER_Y - 5, 0],
+          size: [356.35, 13.5, 210.47],
+          pos: [0, LID_INNER_Y - 6.75, 0],
           in: "lid",
           est: false,
-          spec: "360 × 230 × 10mm · 1020g",
-          note: "Fills most of the lid. A kilogram hanging in the lid puts real load on the hinge, so the bracket needs to spread that across the lid face rather than four small points.",
+          spec: "1920×1080 IPS · 250 nits · 0.89kg",
+          note: "Fills most of the lid. The deck only runs with the lid open, so heat escapes through the open lid.",
         },
       ];
 
@@ -580,15 +604,18 @@
       // Measured from the loaded shell rather than guessed, so the orbit pivot
       // sits at the middle of the case and the whole thing starts in frame.
       const CASE_CENTRE = new THREE.Vector3(0, -32, 0);
-      let fitDistance = 900;
+      const HOME_DIR = new THREE.Vector3(0.62, 0.52, 0.86);
+      let caseBox = null;     // shell bounds with the lid open, world space
+      let userMoved = false;  // stop auto-refitting once the user takes over
 
       function frameCase() {
         // Measure the shell meshes only. Measuring whole groups pulls in the
         // hinge wire, which starts as an empty geometry whose bounds are
         // infinite - that turns the result into NaN and breaks every view.
+        // Measure with the lid open, because that is how the page shows it.
         const box = new THREE.Box3();
         const lidWas = lidGroup.rotation.x;
-        lidGroup.rotation.x = 0; // measure the case closed
+        lidGroup.rotation.x = LID_OPEN;
         lidGroup.updateMatrixWorld(true);
         baseGroup.updateMatrixWorld(true);
         shellMeshes.forEach((m) => {
@@ -599,16 +626,36 @@
         });
         lidGroup.rotation.x = lidWas;
         lidGroup.updateMatrixWorld(true);
-        if (box.isEmpty()) return;
+        if (box.isEmpty() || !isFinite(box.min.x) || !isFinite(box.max.x)) return;
 
+        caseBox = box;
         box.getCenter(CASE_CENTRE);
-        const size = box.getSize(new THREE.Vector3());
-        const radius = size.length() / 2;
-        const fov = THREE.MathUtils.degToRad(camera.fov);
-        fitDistance = (radius / Math.sin(fov / 2)) * 0.95;
+        setView(HOME_DIR, false);
+      }
 
-        nav.pivot.copy(CASE_CENTRE);
-        setView(new THREE.Vector3(0.62, 0.52, 0.86), false);
+      // Distance at which the open case fills the view from a direction.
+      // Every corner of the box is checked against both the vertical and the
+      // horizontal field of view, so a tall phone screen fits the width too.
+      function fitDistance(dir) {
+        if (!caseBox) return 900;
+        const d = dir.clone().normalize();
+        const basis = new THREE.Matrix4().lookAt(d, new THREE.Vector3(), camera.up);
+        const right = new THREE.Vector3().setFromMatrixColumn(basis, 0);
+        const up = new THREE.Vector3().setFromMatrixColumn(basis, 1);
+        const tanV = Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2);
+        const tanH = tanV * camera.aspect;
+        const c = new THREE.Vector3();
+        let dist = 0;
+        for (let i = 0; i < 8; i++) {
+          c.set(
+            i & 1 ? caseBox.max.x : caseBox.min.x,
+            i & 2 ? caseBox.max.y : caseBox.min.y,
+            i & 4 ? caseBox.max.z : caseBox.min.z,
+          ).sub(CASE_CENTRE);
+          const toward = c.dot(d);
+          dist = Math.max(dist, Math.abs(c.dot(right)) / tanH + toward, Math.abs(c.dot(up)) / tanV + toward);
+        }
+        return dist * 1.08;
       }
 
       // Camera moves animate position and orientation together. Any drag,
@@ -639,7 +686,8 @@
 
       // Look at the case centre from a direction. Resets the pivot.
       function setView(dir, animate = true) {
-        const to = CASE_CENTRE.clone().add(safeDir(dir).multiplyScalar(fitDistance));
+        const d = safeDir(dir);
+        const to = CASE_CENTRE.clone().add(d.clone().multiplyScalar(fitDistance(d)));
         nav.pivot.copy(CASE_CENTRE);
         if (!animate) {
           camera.position.copy(to);
@@ -654,7 +702,7 @@
       function fitAll() {
         const fwd = new THREE.Vector3(0, 0, -1).applyQuaternion(camera.quaternion);
         nav.pivot.copy(CASE_CENTRE);
-        animateTo(CASE_CENTRE.clone().addScaledVector(fwd, -fitDistance), CASE_CENTRE);
+        animateTo(CASE_CENTRE.clone().addScaledVector(fwd, -fitDistance(fwd.clone().negate())), CASE_CENTRE);
       }
 
       const renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -829,6 +877,7 @@
       // NAV-END
 
       const nav = createNav(camera, renderer.domElement, {
+        maxDist: 4000, // a tall phone screen frames the case from further out
         // Parts first while you can see them through or over the shell, then
         // the shell itself.
         pickPoint: (rc) => {
@@ -853,7 +902,7 @@
       scene.add(pivotDot);
       let pivotFlash = 0;
 
-      nav.onStart = () => { camAnim = null; };
+      nav.onStart = () => { camAnim = null; userMoved = true; };
       nav.onFit = () => fitAll();
       nav.onPivot = () => { pivotFlash = performance.now() + 900; };
 
@@ -1128,9 +1177,10 @@
       });
 
       // ---- Wiring overlay -----------------------------------------------------------
-      // Routes follow the confirmed order: battery -> switch -> fuse, then a
-      // three-way split to buck 1 (Pi), buck 2 (screen) and the hub. The switch
-      // and fuse sit on the positive line only and ground runs straight through.
+      // Routes follow the confirmed order: battery -> fuse -> switch, then a
+      // three-way split to the buck (Pi), the PD converter (screen) and the hub.
+      // The fuse and switch sit on the positive line only and ground runs
+      // straight through.
       // Paths are indicative routing, not a cut list.
       const F = FLOOR_Y;
       const WIRE_COLORS = {
@@ -1141,20 +1191,25 @@
       };
 
       const WIRES = [
-        // battery + over the back to the switch/fuse
-        { k: "pos", pts: [[-42.5,-90,-125], [-20,-80,-140], [100,-77,-140], [188,-80,-140], [193,-97,-140]] },
-        // fuse out -> buck 1, buck 2, hub barrel jack
-        { k: "pos", pts: [[204,-97,-106], [196,-79,-98], [120,-77,-97], [95,-84,-100], [90,-95,-99.5]] },
-        { k: "pos", pts: [[204,-97,-106], [196,-80,-100], [170,-84,-100], [165,-95,-99.5]] },
-        { k: "pos", pts: [[204,-97,-106], [198,-79,-96], [172,-80,-92], [165,-90,-95]] },
-        // unswitched ground -> buck 1, buck 2, hub
-        { k: "gnd", pts: [[-42.5,-90,-100], [-35,-78,-132], [40,-76,-132], [70,-84,-128]] },
-        { k: "gnd", pts: [[70,-84,-128], [90,-79,-128], [130,-79,-128], [145,-84,-128]] },
-        { k: "gnd", pts: [[70,-84,-128], [64,-78,-112], [70,-78,-90], [80,-84,-80]] },
-        // buck 1 5.1V -> Pi USB-C
+        // battery + -> fuse and switch, right beside the pack
+        { k: "pos", pts: [[-60,-88,-86], [-90,-80,-80], [-140,-82,-66], [-157.5,-98,-63]] },
+        // switch out -> along the front of the Pi to the right-zone split
+        { k: "pos", pts: [[-182,-87,-48], [-170,-80,-34], [-20,-78,-36], [55,-80,-38]] },
+        // split -> buck, PD converter, hub barrel pigtail
+        { k: "pos", pts: [[55,-80,-38], [58,-76,-80], [62,-80,-104], [66,-90,-108]] },
+        { k: "pos", pts: [[55,-80,-38], [100,-75,-90], [140,-76,-112], [150,-90,-112]] },
+        { k: "pos", pts: [[55,-80,-38], [62,-82,-44], [70,-92,-50]] },
+        // unswitched ground -> buck, PD converter, hub
+        { k: "gnd", pts: [[-50,-90,-86], [-46,-80,-28], [40,-78,-28], [48,-80,-30]] },
+        { k: "gnd", pts: [[48,-80,-30], [72,-74,-80], [80,-80,-104], [82,-90,-108]] },
+        { k: "gnd", pts: [[48,-80,-30], [110,-73,-90], [165,-74,-112], [170,-90,-112]] },
+        { k: "gnd", pts: [[48,-80,-30], [74,-82,-40], [80,-92,-50]] },
+        // buck 5.1V -> Pi USB-C
         { k: "v5",  pts: [[55.5,-95,-115], [54,-96,-113], [52.5,-90,-110]] },
         // Pi USB 3 -> hub upstream
         { k: "data", pts: [[52.5,-90,-80], [58,-96,-76], [63,-97,-72]] },
+        // Pi USB -> GPS
+        { k: "data", pts: [[-32.5,-88,-90], [-40,-80,-80], [-46,-92,-62]] },
       ];
 
       const wireGroup = new THREE.Group();
@@ -1186,9 +1241,9 @@
           pts: [[52.5, -92, -78], [20, -100, -140], [-60, -60, -168], [-120, -10, -172]],
         },
         {
-          mat: wireMat.v5, // buck 2 5.1V -> screen USB-C power
+          mat: wireMat.v5, // PD converter -> screen USB-C power
           port: new THREE.Vector3(-160, LID_INNER_Y - 6, 80 - HINGE_Z),
-          pts: [[157, -84, -125], [140, -70, -160], [0, -45, -170], [-105, -10, -174]],
+          pts: [[165, -92, -125], [150, -70, -160], [0, -45, -170], [-105, -10, -174]],
         },
       ];
       HINGE_RUNS.forEach((r) => {
@@ -1443,9 +1498,13 @@
 
       function resize() {
         const w = stage.clientWidth, h = stage.clientHeight;
+        if (!w || !h) return;
         renderer.setSize(w, h, false);
         camera.aspect = w / h;
         camera.updateProjectionMatrix();
+        // Keep the case framed through rotation and window changes until the
+        // user moves the view themselves.
+        if (caseBox && !userMoved) setView(HOME_DIR, false);
       }
       addEventListener("resize", resize);
       resize();

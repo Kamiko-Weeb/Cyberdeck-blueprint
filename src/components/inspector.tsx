@@ -10,7 +10,6 @@ const KIND_BADGE = {
   usb: "default",
   hdmi: "default",
   fan: "ok",
-  optional: "warn",
 } as const;
 
 const STATUS_BADGE = {

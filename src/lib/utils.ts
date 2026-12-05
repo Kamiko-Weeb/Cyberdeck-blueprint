@@ -5,7 +5,7 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
-export function cad(amount: number, digits = 0) {
+export function cad(amount: number, digits = Number.isInteger(amount) ? 0 : 2) {
   if (amount === 0) return "On hand";
   return new Intl.NumberFormat("en-CA", {
     style: "currency",

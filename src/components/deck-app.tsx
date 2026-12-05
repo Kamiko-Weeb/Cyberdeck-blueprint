@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Activity, Box, Boxes, List, Shield, Workflow, X } from "lucide-react";
 import { NODES, type NodeId } from "@/lib/deck";
 import { Button } from "@/components/ui/button";
@@ -41,6 +41,22 @@ export function DeckApp() {
   const [sheetOpen, setSheetOpen] = useState(false);
   const mobile = useMobile();
 
+  // The desktop inspector starts below the header, so it never covers the
+  // 3D Layout link or the Print button. Once the header scrolls away it
+  // rises to the top of the window.
+  const headerRef = useRef<HTMLElement>(null);
+  const [asideTop, setAsideTop] = useState(16);
+  useEffect(() => {
+    const sync = () => setAsideTop(Math.max(16, (headerRef.current?.getBoundingClientRect().bottom ?? 0) + 16));
+    sync();
+    window.addEventListener("scroll", sync, { passive: true });
+    window.addEventListener("resize", sync);
+    return () => {
+      window.removeEventListener("scroll", sync);
+      window.removeEventListener("resize", sync);
+    };
+  }, []);
+
   const select = (id: NodeId | null) => {
     setSelected(id);
     if (id && mobile === true) setSheetOpen(true);
@@ -50,7 +66,7 @@ export function DeckApp() {
 
   return (
     <div className="min-h-dvh bg-bg text-fg">
-      <header className="no-print border-b border-border">
+      <header ref={headerRef} className="no-print border-b border-border">
         <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-4 sm:px-6 lg:px-8 2xl:max-w-[96rem]">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
@@ -61,12 +77,12 @@ export function DeckApp() {
                 CYBERDECK
               </h1>
               <p className="mt-1 max-w-2xl text-sm text-muted">
-                Pack → switch → fuse, then three ways: buck 1 to the Pi, buck 2 to the screen, battery to the hub. HDMI to the lid.
+                Pack → fuse → switch, then three ways: buck to the Pi, PD converter to the screen, battery to the hub. HDMI to the lid.
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <span className="rounded-sm bg-elevated px-3 py-2 font-display text-xs uppercase tracking-[0.16em] text-muted shadow-[var(--shadow-border)]">
-                19-29 W  ·  3-4.5 h  ·  18 AWG
+                18-27 W  ·  3.1-4.7 h  ·  18 AWG
               </span>
               <Button
                 variant="secondary"
@@ -138,7 +154,10 @@ export function DeckApp() {
       </div>
 
       {selected && mobile === false ? (
-        <aside className="no-print fixed inset-y-4 right-4 z-40 hidden w-80 overflow-hidden rounded-lg bg-surface shadow-[var(--shadow-border)] md:flex md:flex-col">
+        <aside
+          className="no-print fixed bottom-4 right-4 z-40 hidden w-80 overflow-hidden rounded-lg bg-surface shadow-[var(--shadow-border)] md:flex md:flex-col"
+          style={{ top: asideTop }}
+        >
           <div className="flex items-center justify-between border-b border-border px-3 py-2">
             <p className="font-display text-xs font-semibold uppercase tracking-[0.18em] text-subtle">
               Inspector

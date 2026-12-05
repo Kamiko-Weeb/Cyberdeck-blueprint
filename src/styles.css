@@ -24,7 +24,6 @@
   --color-wire-usb: #6a8a98;
   --color-wire-hdmi: #8b8474;
   --color-wire-fan: #9aa08c;
-  --color-wire-opt: #6e6f64;
 
   --radius-xs: 4px;
   --radius-sm: 8px;
@@ -86,10 +85,6 @@
   to {
     stroke-dashoffset: -18;
   }
-}
-
-.schematic-optional {
-  stroke-dasharray: 5 4;
 }
 
 .grid-dots {

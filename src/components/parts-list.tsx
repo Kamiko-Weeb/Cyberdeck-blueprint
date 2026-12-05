@@ -23,7 +23,7 @@ export function PartsList({
     <div className="space-y-8">
       <section className="rounded-lg bg-surface p-5 shadow-[var(--shadow-border)]">
         <p className="font-display text-xs font-semibold uppercase tracking-[0.2em] text-subtle">
-          Power budget · 19-29 W estimated load
+          Power budget · 18-27 W estimated load
         </p>
         <div className="mt-4 space-y-3">
           {POWER_BUDGET.map((row) => (
@@ -42,8 +42,9 @@ export function PartsList({
           ))}
         </div>
         <p className="mt-4 text-sm text-muted">
-          Pack energy: 11.1 V × 10.5 Ah = 116.5 Wh. About 80% is usable, so 93.2 Wh. At ~90% buck
-          efficiency, about 84 Wh reaches the parts. 84 Wh ÷ 29 W ≈ 2.9 h. 84 Wh ÷ 19 W ≈ 4.4 h.{" "}
+          Pack energy: 11.1 V × 10.5 Ah = 116.5 Wh. About 80% is usable, so 93.2 Wh. At ~90%
+          conversion efficiency, about 83.9 Wh reaches the parts. 83.9 Wh ÷ 27 W ≈ 3.1 h. 83.9 Wh ÷ 18 W
+          ≈ 4.7 h.{" "}
           {RUNTIME}
         </p>
       </section>

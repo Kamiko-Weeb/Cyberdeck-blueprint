@@ -15,7 +15,6 @@ const KIND_CLASS: Record<WireKind, string> = {
   usb: "stroke-wire-usb",
   hdmi: "stroke-wire-hdmi",
   fan: "stroke-wire-fan",
-  optional: "stroke-wire-opt",
 };
 
 type WireDraw = {
@@ -24,7 +23,6 @@ type WireDraw = {
   kind: WireKind;
   nodes: NodeId[];
   label?: { x: number; y: number; text: string };
-  optional?: boolean;
 };
 
 const WIRES: WireDraw[] = [
@@ -39,20 +37,20 @@ const WIRES: WireDraw[] = [
     id: "w-xt60",
     d: "M372 148 H396",
     kind: "pos11",
-    nodes: ["adapter", "switch"],
+    nodes: ["adapter", "fuse"],
     label: { x: 384, y: 140, text: "XT60" },
   },
   {
-    id: "w-sw-fuse",
-    d: "M492 148 H516",
+    id: "w-fuse-sw",
+    d: "M476 148 H500",
     kind: "pos11",
-    nodes: ["switch", "fuse"],
+    nodes: ["fuse", "switch"],
   },
   {
-    id: "w-fuse-buck",
+    id: "w-sw-buck",
     d: "M596 148 H620",
     kind: "pos11",
-    nodes: ["fuse", "buck"],
+    nodes: ["switch", "buck"],
     label: { x: 608, y: 140, text: "VIN+" },
   },
   {
@@ -63,10 +61,10 @@ const WIRES: WireDraw[] = [
     label: { x: 420, y: 236, text: "18 AWG BLACK · UNSWITCHED" },
   },
   {
-    id: "w-gnd-buck2",
+    id: "w-gnd-pd",
     d: "M800 250 V270",
     kind: "gnd",
-    nodes: ["lipo", "buck", "buck2"],
+    nodes: ["lipo", "buck", "pd"],
   },
   {
     id: "w-gnd-hub",
@@ -76,16 +74,16 @@ const WIRES: WireDraw[] = [
   },
   {
     // the a5 arc is a hop: this line crosses the ground without joining it
-    id: "w-fuse-buck2",
+    id: "w-sw-pd",
     d: "M608 148 V215 a5 5 0 0 1 0 10 V318 H620",
     kind: "pos11",
-    nodes: ["fuse", "buck2"],
+    nodes: ["switch", "pd"],
   },
   {
-    id: "w-fuse-hub",
+    id: "w-sw-hub",
     d: "M608 318 V384 H880 V400",
     kind: "pos11",
-    nodes: ["fuse", "hub"],
+    nodes: ["switch", "hub"],
     label: { x: 744, y: 400, text: "BATT 11.1–12.6 V" },
   },
   {
@@ -102,18 +100,24 @@ const WIRES: WireDraw[] = [
     nodes: ["buck", "pi"],
   },
   {
-    id: "w-5v-disp",
+    id: "w-pd-disp",
     d: "M820 318 H840 V379 a5 5 0 0 1 0 10 V600 H1420 V146 H1404",
     kind: "v5",
-    nodes: ["buck2", "display"],
-    label: { x: 1130, y: 592, text: "5.1 V · SCREEN USB-C" },
+    nodes: ["pd", "display"],
+    label: { x: 1130, y: 592, text: "USB-C PD · SCREEN" },
   },
   {
     id: "w-usb-up",
     d: "M1083 232 V400",
     kind: "usb",
     nodes: ["pi", "hub"],
-    label: { x: 1030, y: 330, text: "USB 3" },
+    label: { x: 1030, y: 368, text: "USB 3" },
+  },
+  {
+    id: "w-usb-gps",
+    d: "M1058 232 V304",
+    kind: "usb",
+    nodes: ["pi", "gps"],
   },
   {
     id: "w-pcie",
@@ -153,14 +157,6 @@ const WIRES: WireDraw[] = [
     kind: "fan",
     nodes: ["cooler", "pi"],
   },
-  {
-    id: "w-xt60-future",
-    d: "M444 104 V64",
-    kind: "optional",
-    nodes: ["adapter", "xt60panel", "switch"],
-    optional: true,
-    label: { x: 472, y: 88, text: "V1 OFF" },
-  },
 ];
 
 function Wire({
@@ -182,7 +178,6 @@ function Wire({
         className={cn(
           "fill-none",
           KIND_CLASS[wire.kind],
-          wire.optional && "schematic-optional",
           flow && active && "wire-flow",
         )}
         strokeWidth={active ? 3.2 : 2.2}
@@ -227,7 +222,6 @@ function Device({
   lines,
   selected,
   related,
-  optional,
   onSelect,
 }: {
   id: NodeId;
@@ -240,7 +234,6 @@ function Device({
   lines?: string[];
   selected: NodeId | null;
   related: Set<NodeId>;
-  optional?: boolean;
   onSelect: (id: NodeId) => void;
 }) {
   const isSel = selected === id;
@@ -255,7 +248,6 @@ function Device({
         e.stopPropagation();
         onSelect(id);
       }}
-      onMouseDown={(e) => e.preventDefault()}
       onKeyDown={(e) => {
         if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();
@@ -274,7 +266,6 @@ function Device({
         className={cn(
           "fill-elevated stroke-fg/20 transition-[stroke,fill] duration-150",
           isSel && "fill-surface stroke-accent",
-          optional && "schematic-optional",
         )}
         strokeWidth={isSel ? 2 : 1}
       />
@@ -335,7 +326,7 @@ export function SchematicSvg({ selected, onSelect, flow }: Props) {
         className="fill-subtle"
         style={{ fontFamily: "var(--font-display)", fontSize: 13, letterSpacing: "0.22em" }}
       >
-        11.1 V PACK  ·  SWITCHED POSITIVE  ·  18 AWG
+        11.1 V PACK  ·  FUSED + SWITCHED POSITIVE  ·  18 AWG
       </text>
       <text
         x={860}
@@ -343,7 +334,7 @@ export function SchematicSvg({ selected, onSelect, flow }: Props) {
         className="fill-subtle"
         style={{ fontFamily: "var(--font-display)", fontSize: 13, letterSpacing: "0.22em" }}
       >
-        5.1 V RAILS  ·  COMPUTE  ·  LID I/O
+        REGULATED  ·  COMPUTE  ·  LID I/O
       </text>
       <text
         x={1138}
@@ -361,27 +352,14 @@ export function SchematicSvg({ selected, onSelect, flow }: Props) {
 
       <Junction x={222} y={148} dim={Boolean(selected && !related.has("lipo"))} />
       <Junction x={222} y={220} dim={Boolean(selected && !related.has("lipo"))} />
-      <Junction x={608} y={148} dim={Boolean(selected && !related.has("fuse"))} />
-      <Junction x={608} y={318} dim={Boolean(selected && !related.has("fuse"))} />
+      <Junction x={608} y={148} dim={Boolean(selected && !related.has("switch"))} />
+      <Junction x={608} y={318} dim={Boolean(selected && !related.has("switch"))} />
       <Junction x={620} y={148} dim={Boolean(selected && !related.has("buck"))} />
       <Junction x={620} y={220} dim={Boolean(selected && !related.has("buck"))} />
       <Junction x={820} y={148} dim={Boolean(selected && !related.has("buck"))} />
       <Junction x={820} y={220} dim={Boolean(selected && !related.has("buck"))} />
       <Junction x={1098} y={410} dim={Boolean(selected && !related.has("hub"))} />
 
-      <Device
-        id="xt60panel"
-        x={389}
-        y={22}
-        w={110}
-        h={42}
-        kicker="Deferred"
-        title="XT60 PORT"
-        selected={selected}
-        related={related}
-        optional
-        onSelect={onSelect}
-      />
       <Device
         id="cooler"
         x={900}
@@ -421,21 +399,8 @@ export function SchematicSvg({ selected, onSelect, flow }: Props) {
         onSelect={onSelect}
       />
       <Device
-        id="switch"
-        x={396}
-        y={104}
-        w={96}
-        h={88}
-        kicker="Panel SPST"
-        title="MASTER"
-        lines={["Positive only"]}
-        selected={selected}
-        related={related}
-        onSelect={onSelect}
-      />
-      <Device
         id="fuse"
-        x={516}
+        x={396}
         y={118}
         w={80}
         h={60}
@@ -446,12 +411,25 @@ export function SchematicSvg({ selected, onSelect, flow }: Props) {
         onSelect={onSelect}
       />
       <Device
+        id="switch"
+        x={500}
+        y={104}
+        w={96}
+        h={88}
+        kicker="In case"
+        title="MASTER"
+        lines={["Positive only"]}
+        selected={selected}
+        related={related}
+        onSelect={onSelect}
+      />
+      <Device
         id="buck"
         x={620}
         y={90}
         w={200}
         h={160}
-        kicker="Buck 1 · DROK"
+        kicker="Buck · DROK"
         title="5.1 V · PI"
         lines={["IN  9–36 V  ·  OUT  set 5.10 V", "Pi + SSD only", "Screw terminals", "Not the QC USB jack"]}
         selected={selected}
@@ -459,14 +437,14 @@ export function SchematicSvg({ selected, onSelect, flow }: Props) {
         onSelect={onSelect}
       />
       <Device
-        id="buck2"
+        id="pd"
         x={620}
         y={270}
         w={200}
         h={96}
-        kicker="Buck 2 · DROK"
-        title="5.1 V · SCREEN"
-        lines={["IN  9–36 V  ·  OUT  set 5.10 V"]}
+        kicker="Konnected · USB-C PD"
+        title="PD · SCREEN"
+        lines={["IN  10–30 V  ·  no adjusting"]}
         selected={selected}
         related={related}
         onSelect={onSelect}
@@ -491,8 +469,8 @@ export function SchematicSvg({ selected, onSelect, flow }: Props) {
         w={266}
         h={148}
         kicker="Lid mount"
-        title="CROWVI 15.6"
-        lines={["1920 × 1080 IPS", "Mini-HDMI in  ·  USB touch", "USB-C power from buck 2"]}
+        title="MSI 15.6 TOUCH"
+        lines={["1920 × 1080 IPS  ·  VESA 75", "Mini-HDMI in  ·  USB-C touch", "USB-C PD power"]}
         selected={selected}
         related={related}
         onSelect={onSelect}
@@ -501,7 +479,7 @@ export function SchematicSvg({ selected, onSelect, flow }: Props) {
         id="sd"
         x={858}
         y={304}
-        w={110}
+        w={104}
         h={48}
         kicker="Backup boot"
         title="microSD"
@@ -537,6 +515,32 @@ export function SchematicSvg({ selected, onSelect, flow }: Props) {
       />
 
       <Device
+        id="gps"
+        x={970}
+        y={304}
+        w={96}
+        h={48}
+        kicker="Pi USB"
+        title="GPS"
+        selected={selected}
+        related={related}
+        onSelect={onSelect}
+      />
+      <Device
+        id="alarm"
+        x={36}
+        y={472}
+        w={186}
+        h={76}
+        kicker="Balance lead"
+        title="LOW-V ALARM"
+        lines={["Beeps at 3.5 V per cell"]}
+        selected={selected}
+        related={related}
+        onSelect={onSelect}
+      />
+
+      <Device
         id="hub"
         x={858}
         y={400}
@@ -553,10 +557,10 @@ export function SchematicSvg({ selected, onSelect, flow }: Props) {
         id="ssd"
         x={858}
         y={240}
-        w={210}
+        w={190}
         h={56}
-        kicker="NVMe HAT · under the Pi"
-        title="SANDISK 500GB NVMe"
+        kicker="NVMe · under the Pi"
+        title="TEAMGROUP 512GB"
         selected={selected}
         related={related}
         onSelect={onSelect}
@@ -607,7 +611,7 @@ export function SchematicSvg({ selected, onSelect, flow }: Props) {
           CYBERDECK
         </text>
         <text x={16} y={78} className="fill-muted" style={{ fontFamily: "var(--font-sans)", fontSize: 12 }}>
-          DWG 1500-PWR-001  ·  REV A  ·  PELICAN 1500
+          DWG 1500-PWR-001  ·  REV B  ·  PELICAN 1500
         </text>
         <text x={16} y={96} className="fill-subtle" style={{ fontFamily: "var(--font-sans)", fontSize: 11 }}>
           Grade 12 capstone  ·  live demo 21 Apr 2027
@@ -628,16 +632,16 @@ export function SchematicSvg({ selected, onSelect, flow }: Props) {
           CIRCUIT ORDER
         </text>
         <text x={16} y={54} className="fill-fg" style={{ fontFamily: "var(--font-sans)", fontSize: 13 }}>
-          Pack → toggle → 7.5 A ATC → three-way split
+          Pack → 7.5 A ATC → switch → three-way split
         </text>
         <text x={16} y={74} className="fill-muted" style={{ fontFamily: "var(--font-sans)", fontSize: 12 }}>
-          Buck 1 → Pi · buck 2 → screen · battery → hub
+          Buck → Pi · PD converter → screen · battery → hub
         </text>
         <text x={16} y={92} className="fill-muted" style={{ fontFamily: "var(--font-sans)", fontSize: 12 }}>
           Ground is continuous. Heat-shrink every joint.
         </text>
         <text x={16} y={110} className="fill-muted" style={{ fontFamily: "var(--font-sans)", fontSize: 12 }}>
-          Set 5.10 V with a meter before the Pi lands.
+          Meter the buck at 5.10 V before the Pi lands.
         </text>
       </g>
     </svg>
