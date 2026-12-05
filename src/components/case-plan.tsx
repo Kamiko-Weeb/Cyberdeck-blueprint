@@ -28,9 +28,10 @@ type Spot = {
 const BASE_SPOTS: Spot[] = [
   { id: "bag", x: 140, y: 488.8, w: 165, h: 47, label: "LIPO + BAG" },
   { id: "pi", x: 315, y: 494.3, w: 85, h: 56, label: "PI 5", sub: "+ cooler + NVMe HAT" },
-  { id: "buck", x: 435, y: 479.8, w: 65, h: 45, label: "BUCK" },
-  { id: "switch", x: 517.5, y: 476.3, w: 40, h: 22, label: "SW + FUSE", labelAbove: true },
-  { id: "hub", x: 417.5, y: 539.8, w: 120, h: 45, label: "USB HUB" },
+  { id: "buck", x: 403, y: 477.8, w: 65, h: 45, label: "BUCK 1" },
+  { id: "buck2", x: 472, y: 477.8, w: 65, h: 45, label: "BUCK 2" },
+  { id: "switch", x: 540.5, y: 476.3, w: 22, h: 40, label: "SW + FUSE", labelAbove: true },
+  { id: "hub", x: 410.5, y: 527.3, w: 120, h: 45, label: "USB HUB" },
   { id: "keyboard", x: 170.5, y: 627.6, w: 354, h: 141, label: "K400 PARK" },
 ];
 

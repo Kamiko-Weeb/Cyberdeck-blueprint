@@ -1,4 +1,4 @@
-import { BOM, BOM_TOTAL, POWER_BUDGET, type NodeId } from "@/lib/deck";
+import { BOM, BOM_TOTAL, CONTINGENCY, POWER_BUDGET, RUNTIME, SHEET_TOTAL, type NodeId } from "@/lib/deck";
 import { Badge } from "@/components/ui/badge";
 import { cad, cn } from "@/lib/utils";
 
@@ -23,7 +23,7 @@ export function PartsList({
     <div className="space-y-8">
       <section className="rounded-lg bg-surface p-5 shadow-[var(--shadow-border)]">
         <p className="font-display text-xs font-semibold uppercase tracking-[0.2em] text-subtle">
-          Power budget · 15 W design load
+          Power budget · 19-29 W estimated load
         </p>
         <div className="mt-4 space-y-3">
           {POWER_BUDGET.map((row) => (
@@ -42,8 +42,9 @@ export function PartsList({
           ))}
         </div>
         <p className="mt-4 text-sm text-muted">
-          Pack energy 116.5 Wh. At 15 W and ~90% buck efficiency that is about 7 hours; 80% usable
-          LiPo capacity lands on roughly 4–5 hours with the 15.6-inch panel.
+          Pack energy: 11.1 V × 10.5 Ah = 116.5 Wh. About 80% is usable, so 93.2 Wh. At ~90% buck
+          efficiency, about 84 Wh reaches the parts. 84 Wh ÷ 29 W ≈ 2.9 h. 84 Wh ÷ 19 W ≈ 4.4 h.{" "}
+          {RUNTIME}
         </p>
       </section>
 
@@ -93,14 +94,22 @@ export function PartsList({
             })}
           </tbody>
           <tfoot>
-            <tr>
-              <td className="px-4 py-4 font-display text-sm font-semibold uppercase tracking-[0.14em] text-fg" colSpan={3}>
-                Sheet total
-              </td>
-              <td className="px-4 py-4 text-right font-display text-lg font-semibold tabular-nums text-fg">
-                {cad(BOM_TOTAL)}
-              </td>
-            </tr>
+            {(
+              [
+                ["Parts total", BOM_TOTAL],
+                ["Contingency (15%, only claimed with receipts)", CONTINGENCY],
+                ["Grand total", SHEET_TOTAL],
+              ] as [string, number][]
+            ).map(([label, amount]) => (
+              <tr key={label}>
+                <td className="px-4 py-4 font-display text-sm font-semibold uppercase tracking-[0.14em] text-fg" colSpan={3}>
+                  {label}
+                </td>
+                <td className="px-4 py-4 text-right font-display text-lg font-semibold tabular-nums text-fg">
+                  {cad(amount, 2)}
+                </td>
+              </tr>
+            ))}
           </tfoot>
         </table>
       </div>

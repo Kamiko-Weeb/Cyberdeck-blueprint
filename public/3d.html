@@ -36,6 +36,8 @@
       #app { height: 100vh; width: 100vw; }
       #stage { position: relative; width: 100%; height: 100%; }
       canvas { display: block; }
+      /* renderer.setSize(w, h, false) leaves CSS size alone, so pin it or 2x screens show a quarter */
+      #stage > canvas:not(#viewcube) { width: 100%; height: 100%; }
 
       .back {
         display: inline-block;
@@ -427,26 +429,26 @@
         },
         {
           id: "pi",
-          model: { url: "/models/pi.glb", yFrom: 0, standoff: 6, color: 0x2c6b45 },
+          model: { url: "/models/pi.glb", yFrom: 0, standoff: 16, color: 0x2c6b45 },
           desc: [{"h": "What it does", "t": "The computer. Runs the operating system and serves the offline Wikipedia, maps and first aid references."}, {"h": "How it works", "t": "A quad-core Arm board that wants a stable 5V and can pull several amps under load, which is what sizes the converter. The Active Cooler is a heatsink and fan that clips onto the board and is driven straight off the Pi's fan header, spinning up as the die temperature climbs."}, {"h": "Why it is here", "t": "Centre zone, on M2.5 standoffs. The Pi 5's mounting holes are 2.5mm, not the M3 most kits ship with. The fan exhausts upward, so nothing solid can sit directly on top of it."}],
           name: "Raspberry Pi 5",
           color: "#7d9b82",
           size: [85, 21, 56],
-          pos: [10, FLOOR_Y + 6 + 10.5, -100],
+          pos: [10, FLOOR_Y + 16 + 10.5, -100],
           in: "base",
           est: false,
           spec: "85 × 56mm board · ~30mm tall with cooler",
-          note: "Centre zone on M2.5 standoffs. The cooler exhausts upward, so nothing solid goes directly above it.",
+          note: "Centre zone on M2.5 standoffs, with the NVMe Base underneath. The cooler exhausts upward, so nothing solid goes directly above it.",
         },
         {
           id: "cooler",
           name: "Active Cooler",
           color: "#9aa0a6",
           size: [65, 10, 44],
-          pos: [10, FLOOR_Y + 6 + 1.6 + 5, -100],
+          pos: [10, FLOOR_Y + 16 + 1.6 + 5, -100],
           in: "base",
           est: false,
-          model: { url: "/models/cooler.glb", yFrom: -7.0, standoff: 6 + 1.6, color: 0x9aa0a6 },
+          model: { url: "/models/cooler.glb", yFrom: -7.0, standoff: 16 + 1.6, color: 0x9aa0a6 },
           spec: "Heatsink and fan, clips to the Pi 5",
           desc: [
             { h: "What it does", t: "Keeps the Pi 5 off its thermal limit. Without it the board throttles under sustained load, which is exactly what serving Wikipedia and rendering maps looks like." },
@@ -457,35 +459,55 @@
         },
         {
           id: "nvme",
-          desc: [{"h": "What it does", "t": "Storage. Holds the OS plus the offline payload: Wikipedia with images runs around 110GB through Kiwix, then maps, manuals and references on top."}, {"h": "How it works", "t": "The HAT breaks out the Pi 5's single PCIe lane to an M.2 slot. That lane is Gen2 x1, roughly 450 to 500MB/s, so the drive's rated 6000MB/s is far beyond what the bus can carry. The Pi boots directly off it, which is why there is no microSD in the build any more."}, {"h": "Why it is here", "t": "An internal drive is more rugged than an external USB SSD: no cable to shake loose, no separate box rattling around. Watch the form factor though, the NV3 is 2280 and the official Pi HAT+ only takes 2230 or 2242."}],
-          name: "M.2 HAT + Kingston NV3",
+          desc: [{"h": "What it does", "t": "Storage. Holds the OS plus the offline payload: Wikipedia with images runs around 110GB through Kiwix, then maps and survival guides on top."}, {"h": "How it works", "t": "The Pimoroni NVMe Base breaks out the Pi 5's single PCIe lane to an M.2 slot. That lane is Gen2 x1, roughly 450 to 500MB/s, so the Pi cannot use the drive's PCIe 4.0 speed. It was chosen on price. The Pi boots directly off it. A 32GB microSD is kept as a backup boot card only."}, {"h": "Why it is here", "t": "An internal drive is more rugged than an external USB SSD: no cable to shake loose, no separate box rattling around. The Optimus 5100 is 2280, and the official Pi HAT+ only takes 2230 or 2242, so the Pimoroni NVMe Base is used instead."}],
+          name: "NVMe Base + SanDisk 500GB",
           color: "#7d9b82",
           size: [65, 10, 56],
-          pos: [10, FLOOR_Y + 40, -100],
+          pos: [10, FLOOR_Y + 5, -100],
           in: "base",
           est: true,
           spec: "2280 drive on a PCIe HAT",
-          note: "Stacks over the Pi. Check whether your HAT mounts above or below the board — below is better here, it keeps the cooler clear.",
+          note: "SanDisk Optimus 5100 500GB on a Pimoroni NVMe Base. The Base mounts under the Pi, which keeps the cooler clear.",
         },
         {
           id: "buck",
-          desc: [{"h": "What it does", "t": "Turns the battery's moving 9 to 12.6V into a steady 5V the Pi can actually use."}, {"h": "How it works", "t": "A switching step-down regulator. It chops the input on and off at high frequency and filters the result back into a lower average voltage, which is far more efficient than a linear regulator that would burn the difference off as heat. Step-down rather than step-up because the pack sits above 5V for its entire discharge curve."}, {"h": "Why it is here", "t": "Right zone with the rest of the power electronics. It runs warm under load, so it needs air around it rather than being buried against foam."}],
-          name: "DROK buck converter",
+          desc: [
+            { h: "What it does", t: "Turns the battery's moving 9 to 12.6V into a steady 5.1V for the Pi and its NVMe SSD. Nothing else is on this rail." },
+            { h: "How it works", t: "A switching step-down regulator. It chops the input on and off at high frequency and filters the result back into a lower average voltage, which is far more efficient than a linear regulator that would burn the difference off as heat. Step-down rather than step-up because the pack sits above 5V for its entire discharge curve." },
+            { h: "Why it is here", t: "Right zone with the rest of the power electronics, beside buck 2. It runs warm under load, so it needs air around it rather than being buried against foam." },
+          ],
+          name: "DROK buck 1 (Pi)",
           color: "#b8956a",
           size: [65, 25, 45],
-          pos: [120, FLOOR_Y + 12.5, -120],
+          pos: [88, FLOOR_Y + 12.5, -122],
           in: "base",
           est: true,
-          spec: "9-36V in → 5V out",
-          note: "Right zone with the rest of the power electronics. Gets warm under load, so leave air around it.",
+          spec: "9-36V in → 5.1V out · Pi + SSD",
+          note: "Feeds only the Pi and its SSD. Gets warm under load, so leave air around it.",
+        },
+        {
+          id: "buck2",
+          desc: [
+            { h: "What it does", t: "Gives the screen its own steady 5.1V, so the screen cannot pull down the Pi's supply." },
+            { h: "How it works", t: "The same DROK module as buck 1, fed from the same fused battery split. Its output runs to the screen's USB-C power port through the lid hinge." },
+            { h: "Why it is here", t: "Beside buck 1 in the right zone. Same model, so one spare covers both." },
+          ],
+          name: "DROK buck 2 (screen)",
+          color: "#b8956a",
+          size: [65, 25, 45],
+          pos: [157, FLOOR_Y + 12.5, -122],
+          in: "base",
+          est: true,
+          spec: "9-36V in → 5.1V out · screen",
+          note: "Feeds only the screen. Gets warm under load, so leave air around it.",
         },
         {
           id: "hub",
-          desc: [{"h": "What it does", "t": "Expands the Pi's USB ports and supplies power to whatever is plugged in."}, {"h": "How it works", "t": "Being a powered hub, it draws from the 5V rail instead of stealing from the Pi's limited USB current budget. That matters here because the touchscreen can ask for close to 2A on its own."}, {"h": "Why it is here", "t": "It is the longest item in the right zone, and its footprint is the reason storage moved onto the Pi instead of sitting beside it as an external drive."}],
+          desc: [{"h": "What it does", "t": "Expands the Pi's USB ports. Three USB-A ports carry data: screen touch, the K400 dongle and the ESP32-S3. The other two USB-A and two USB-C ports are charge-only."}, {"h": "How it works", "t": "It takes battery voltage (11.1 to 12.6V) on its barrel jack, straight from the fused split, so it never draws from the Pi. The stock adapter is believed to be 12V 2A; confirm the adapter label."}, {"h": "Why it is here", "t": "It is the longest item in the right zone, and its footprint is the reason storage moved onto the Pi instead of sitting beside it as an external drive."}],
           name: "UGREEN 7-port USB hub",
           color: "#b8956a",
           size: [120, 25, 45],
-          pos: [130, FLOOR_Y + 12.5, -60],
+          pos: [123, FLOOR_Y + 12.5, -72.5],
           in: "base",
           est: true,
           spec: "5 × USB-A, 2 × USB-C",
@@ -493,15 +515,15 @@
         },
         {
           id: "switch",
-          desc: [{"h": "What it does", "t": "Master power cut, plus overcurrent protection for the whole deck."}, {"h": "How it works", "t": "Both sit on the positive line only; ground runs straight through untouched. The fuse opens if current climbs past its rating, protecting the wiring and the pack in a short. Order matters and does not change: battery, switch, fuse, converter, Pi."}, {"h": "Why it is here", "t": "Near the right wall so it could later reach a panel mount, if you ever decide to breach the case. Until then everything stays sealed."}],
+          desc: [{"h": "What it does", "t": "Master power cut, plus overcurrent protection for the whole deck."}, {"h": "How it works", "t": "Both sit on the positive line only; ground runs straight through untouched. The fuse opens if current climbs past its rating, protecting the wiring and the pack in a short. Order matters and does not change: battery, switch, fuse, then the split to both bucks and the hub."}, {"h": "Why it is here", "t": "Near the right wall so it could later reach a panel mount, if you ever decide to breach the case. Until then everything stays sealed."}],
           name: "Switch + inline fuse",
           color: "#b8956a",
-          size: [40, 22, 22],
-          pos: [190, FLOOR_Y + 11, -135],
+          size: [22, 22, 40],
+          pos: [204, FLOOR_Y + 11, -126],
           in: "base",
           est: true,
           spec: "Positive line only",
-          note: "Battery → switch → fuse → converter → Pi. Ground runs straight through, untouched.",
+          note: "Battery → switch → fuse → three-way split. Ground runs straight through, untouched.",
         },
         {
           id: "keyboard",
@@ -518,24 +540,24 @@
         },
         {
           id: "esp32",
-          name: "ESP32 Marauder",
+          name: "ESP32-S3 Dev Board (Freenove)",
           color: "#6f7f9b",
           size: [28, 11, 56],
-          pos: [190, FLOOR_Y + 5.5, -85],
+          pos: [198.5, FLOOR_Y + 5.5, -67],
           in: "base",
           est: false,
           model: { url: "/models/esp32.glb", yFrom: -5.6, standoff: 0, color: 0x4d5c78 },
-          spec: "ESP32-WROOM-32, 38-pin devkit",
+          spec: "ESP32-S3 dev board · USB",
           desc: [
-            { h: "What it does", t: "A small wireless board for 2.4GHz Wi-Fi and Bluetooth work. On this deck it is the experimental add-on rather than part of the core mission." },
-            { h: "How it works", t: "A dual-core microcontroller with its own radio, running separate firmware from the Pi. It connects over USB, which gives it both power and a serial link, so the Pi can talk to it without any soldered connection." },
-            { h: "Why it is here", t: "It parks in the right zone next to the hub. Keeping it USB-only means it can come out without touching the harness, which is the right call for a part that is not load-bearing for the build." },
+            { h: "What it does", t: "A small Wi-Fi and Bluetooth board for Wi-Fi sensing experiments." },
+            { h: "How it works", t: "A microcontroller with its own radio, running separate firmware from the Pi. It plugs into a hub data port, which gives it both power and a serial link, so the Pi can talk to it without any soldered connection." },
+            { h: "Why it is here", t: "It parks in the right zone next to the hub. USB-only means it can come out without touching the harness." },
           ],
-          note: "Lowest priority item on the list. Do not let it hold up the core build, and do not integrate it permanently in version one.",
+          note: "For Wi-Fi sensing experiments. Plugs into a hub data port.",
         },
         {
           id: "screen",
-          desc: [{"h": "What it does", "t": "The display, and the second input method through its touch layer."}, {"h": "How it works", "t": "Mini-HDMI carries video from the Pi's micro-HDMI output, and a separate USB-C line carries the 10-point touch data back. The Pi 5's own USB-C port is power input only with no DisplayPort alt mode, so the one-cable USB-C setup in the marketing does not apply. Three cables cross the hinge."}, {"h": "Why it is here", "t": "It fills the lid. A kilogram hanging up there loads the hinge every time the case opens, so the bracket needs to spread that across the lid face rather than four small points. At 300 nits it will also be hard to read in direct sun, which is what the printed hood is for."}],
+          desc: [{"h": "What it does", "t": "The display, and the second input method through its touch layer."}, {"h": "How it works", "t": "Mini-HDMI carries video from the Pi's micro-HDMI output, a USB line carries the 10-point touch data back to a hub data port, and buck 2 feeds 5.1V into its USB-C power port. The Pi 5's own USB-C port is power input only with no DisplayPort alt mode, so the one-cable USB-C setup in the marketing does not apply. Three cables cross the hinge."}, {"h": "Why it is here", "t": "It fills the lid. A kilogram hanging up there loads the hinge every time the case opens, so the bracket needs to spread that across the lid face rather than four small points. At 300 nits it will also be hard to read in direct sun, which is what the printed hood is for."}],
           name: "CrowVi 15.6\" touchscreen",
           color: "#d5d8ce",
           size: [360, 10, 230],
@@ -1106,9 +1128,10 @@
       });
 
       // ---- Wiring overlay -----------------------------------------------------------
-      // Routes follow the confirmed order: battery -> switch -> fuse -> buck -> Pi,
-      // with the switch and fuse on the positive line only and ground running
-      // straight through. Paths are indicative routing, not a cut list.
+      // Routes follow the confirmed order: battery -> switch -> fuse, then a
+      // three-way split to buck 1 (Pi), buck 2 (screen) and the hub. The switch
+      // and fuse sit on the positive line only and ground runs straight through.
+      // Paths are indicative routing, not a cut list.
       const F = FLOOR_Y;
       const WIRE_COLORS = {
         pos: 0xc45c4a,   // battery positive
@@ -1118,12 +1141,20 @@
       };
 
       const WIRES = [
-        { k: "pos", pts: [[-42.5,-90,-120], [-25,-104,-140], [150,-104,-146], [190,-97,-146]] },
-        { k: "pos", pts: [[190,-97,-124], [180,-104,-124], [162,-104,-128], [152.5,-95,-130]] },
-        { k: "gnd", pts: [[-42.5,-90,-100], [0,-104,-88], [85,-104,-88], [115,-95,-97.5]] },
-        { k: "v5",  pts: [[87.5,-95,-110], [75,-104,-105], [62,-104,-108], [52.5,-92,-110]] },
-        { k: "v5",  pts: [[100,-95,-97.5], [90,-104,-84], [75,-104,-72], [70,-95,-70]] },
-        { k: "data", pts: [[52.5,-92,-85], [60,-100,-70], [66,-98,-58], [70,-95,-55]] },
+        // battery + over the back to the switch/fuse
+        { k: "pos", pts: [[-42.5,-90,-125], [-20,-80,-140], [100,-77,-140], [188,-80,-140], [193,-97,-140]] },
+        // fuse out -> buck 1, buck 2, hub barrel jack
+        { k: "pos", pts: [[204,-97,-106], [196,-79,-98], [120,-77,-97], [95,-84,-100], [90,-95,-99.5]] },
+        { k: "pos", pts: [[204,-97,-106], [196,-80,-100], [170,-84,-100], [165,-95,-99.5]] },
+        { k: "pos", pts: [[204,-97,-106], [198,-79,-96], [172,-80,-92], [165,-90,-95]] },
+        // unswitched ground -> buck 1, buck 2, hub
+        { k: "gnd", pts: [[-42.5,-90,-100], [-35,-78,-132], [40,-76,-132], [70,-84,-128]] },
+        { k: "gnd", pts: [[70,-84,-128], [90,-79,-128], [130,-79,-128], [145,-84,-128]] },
+        { k: "gnd", pts: [[70,-84,-128], [64,-78,-112], [70,-78,-90], [80,-84,-80]] },
+        // buck 1 5.1V -> Pi USB-C
+        { k: "v5",  pts: [[55.5,-95,-115], [54,-96,-113], [52.5,-90,-110]] },
+        // Pi USB 3 -> hub upstream
+        { k: "data", pts: [[52.5,-90,-80], [58,-96,-76], [63,-97,-72]] },
       ];
 
       const wireGroup = new THREE.Group();
@@ -1147,24 +1178,34 @@
 
       // The screen run crosses the hinge, so it has to be rebuilt as the lid moves.
       // This is the highest-wear path in the build and worth being able to see.
-      const hingeMesh = new THREE.Mesh(new THREE.BufferGeometry(), wireMat.data);
-      wireGroup.add(hingeMesh);
-      const LID_PORT = new THREE.Vector3(-178, LID_INNER_Y - 6, 80 - HINGE_Z); // lid frame
+      // Ports are in the lid frame.
+      const HINGE_RUNS = [
+        {
+          mat: wireMat.data, // Pi HDMI + touch USB
+          port: new THREE.Vector3(-178, LID_INNER_Y - 6, 80 - HINGE_Z),
+          pts: [[52.5, -92, -78], [20, -100, -140], [-60, -60, -168], [-120, -10, -172]],
+        },
+        {
+          mat: wireMat.v5, // buck 2 5.1V -> screen USB-C power
+          port: new THREE.Vector3(-160, LID_INNER_Y - 6, 80 - HINGE_Z),
+          pts: [[157, -84, -125], [140, -70, -160], [0, -45, -170], [-105, -10, -174]],
+        },
+      ];
+      HINGE_RUNS.forEach((r) => {
+        r.mesh = new THREE.Mesh(new THREE.BufferGeometry(), r.mat);
+        wireGroup.add(r.mesh);
+      });
       let lastLidAngle = null;
 
       function rebuildHingeWire() {
         lidGroup.updateMatrixWorld(true);
-        const end = LID_PORT.clone().applyMatrix4(lidGroup.matrixWorld);
-        const pts = [
-          new THREE.Vector3(52.5, -92, -78),
-          new THREE.Vector3(20, -100, -140),
-          new THREE.Vector3(-60, -60, -168),
-          new THREE.Vector3(-120, -10, -172),
-          end,
-        ];
-        const curve = new THREE.CatmullRomCurve3(pts, false, "catmullrom", 0.4);
-        hingeMesh.geometry.dispose();
-        hingeMesh.geometry = new THREE.TubeGeometry(curve, 56, 2.6, 7, false);
+        HINGE_RUNS.forEach((r) => {
+          const end = r.port.clone().applyMatrix4(lidGroup.matrixWorld);
+          const pts = [...r.pts.map((p) => new THREE.Vector3(...p)), end];
+          const curve = new THREE.CatmullRomCurve3(pts, false, "catmullrom", 0.4);
+          r.mesh.geometry.dispose();
+          r.mesh.geometry = new THREE.TubeGeometry(curve, 56, 2.6, 7, false);
+        });
       }
 
       // ---- Control panel ----------------------------------------------------------
