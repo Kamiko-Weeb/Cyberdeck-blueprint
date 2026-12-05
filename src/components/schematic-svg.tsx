@@ -37,14 +37,14 @@ const WIRES: WireDraw[] = [
   },
   {
     id: "w-xt60",
-    d: "M342 148 H366",
+    d: "M372 148 H396",
     kind: "pos11",
     nodes: ["adapter", "switch"],
-    label: { x: 354, y: 140, text: "XT60" },
+    label: { x: 384, y: 140, text: "XT60" },
   },
   {
     id: "w-sw-fuse",
-    d: "M476 148 H500",
+    d: "M492 148 H516",
     kind: "pos11",
     nodes: ["switch", "fuse"],
   },
@@ -127,7 +127,7 @@ const WIRES: WireDraw[] = [
     d: "M1098 410 H1118 V228 H1270",
     kind: "usb",
     nodes: ["hub", "display"],
-    label: { x: 1124, y: 250, text: "TOUCH" },
+    label: { x: 1150, y: 250, text: "TOUCH" },
   },
   {
     id: "w-usb-kbd",
@@ -149,11 +149,11 @@ const WIRES: WireDraw[] = [
   },
   {
     id: "w-xt60-future",
-    d: "M421 104 V64",
+    d: "M444 104 V64",
     kind: "optional",
     nodes: ["adapter", "xt60panel", "switch"],
     optional: true,
-    label: { x: 433, y: 86, text: "V1 OFF" },
+    label: { x: 472, y: 88, text: "V1 OFF" },
   },
 ];
 
@@ -239,6 +239,8 @@ function Device({
 }) {
   const isSel = selected === id;
   const dim = Boolean(selected && !related.has(id));
+  // Blocks without detail lines centre the kicker + title pair (30 px tall) vertically.
+  const top = lines?.length ? 22 : (h - 30) / 2 + 8;
   return (
     <g
       transform={`translate(${x} ${y})`}
@@ -272,7 +274,7 @@ function Device({
       />
       <text
         x={14}
-        y={22}
+        y={top}
         className="fill-subtle"
         style={{ fontFamily: "var(--font-display)", fontSize: 11, letterSpacing: "0.16em" }}
       >
@@ -280,7 +282,7 @@ function Device({
       </text>
       <text
         x={14}
-        y={44}
+        y={top + 22}
         className="fill-fg"
         style={{ fontFamily: "var(--font-display)", fontSize: 20, fontWeight: 600, letterSpacing: "0.04em" }}
       >
@@ -363,7 +365,7 @@ export function SchematicSvg({ selected, onSelect, flow }: Props) {
 
       <Device
         id="xt60panel"
-        x={366}
+        x={389}
         y={22}
         w={110}
         h={42}
@@ -376,9 +378,9 @@ export function SchematicSvg({ selected, onSelect, flow }: Props) {
       />
       <Device
         id="cooler"
-        x={910}
+        x={900}
         y={22}
-        w={136}
+        w={156}
         h={42}
         kicker="Required"
         title="ACTIVE COOLER"
@@ -404,7 +406,7 @@ export function SchematicSvg({ selected, onSelect, flow }: Props) {
         id="adapter"
         x={248}
         y={118}
-        w={94}
+        w={124}
         h={60}
         kicker="Adapt"
         title="EC5→XT60"
@@ -414,9 +416,9 @@ export function SchematicSvg({ selected, onSelect, flow }: Props) {
       />
       <Device
         id="switch"
-        x={366}
+        x={396}
         y={104}
-        w={110}
+        w={96}
         h={88}
         kicker="Panel SPST"
         title="MASTER"
@@ -427,9 +429,9 @@ export function SchematicSvg({ selected, onSelect, flow }: Props) {
       />
       <Device
         id="fuse"
-        x={500}
+        x={516}
         y={118}
-        w={96}
+        w={80}
         h={60}
         kicker="ATC"
         title="7.5 A"
@@ -494,7 +496,7 @@ export function SchematicSvg({ selected, onSelect, flow }: Props) {
         x={858}
         y={304}
         w={110}
-        h={40}
+        h={48}
         kicker="Backup boot"
         title="microSD"
         selected={selected}
@@ -507,7 +509,7 @@ export function SchematicSvg({ selected, onSelect, flow }: Props) {
         x={36}
         y={308}
         w={186}
-        h={44}
+        h={52}
         kicker="Fire"
         title="LIPO SAFE BAG"
         selected={selected}
@@ -519,7 +521,7 @@ export function SchematicSvg({ selected, onSelect, flow }: Props) {
         x={36}
         y={368}
         w={186}
-        h={88}
+        h={96}
         kicker="Charge path"
         title="iMAX B6"
         lines={["Unplug EC5 first", "Never in a closed case"]}
@@ -558,7 +560,7 @@ export function SchematicSvg({ selected, onSelect, flow }: Props) {
         x={1138}
         y={396}
         w={266}
-        h={68}
+        h={76}
         kicker="Input"
         title="K400 PLUS"
         lines={["Dongle in hub  ·  body parks in base"]}
@@ -569,9 +571,9 @@ export function SchematicSvg({ selected, onSelect, flow }: Props) {
       <Device
         id="esp32"
         x={1138}
-        y={476}
+        y={480}
         w={266}
-        h={68}
+        h={76}
         kicker="Wi-Fi sensing"
         title="ESP32-S3"
         lines={["Hub data port  ·  USB only"]}
