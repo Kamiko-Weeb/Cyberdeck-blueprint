@@ -124,14 +124,6 @@ function Plan({
         />
       )}
 
-      {showBosses &&
-        BOSSES.map(([bx, bz], i) => (
-          <g key={i}>
-            <circle cx={X0 + bx} cy={y + bz} r={4} fill="none" className="stroke-ok" strokeWidth={1.2} />
-            <circle cx={X0 + bx} cy={y + bz} r={1.4} className="fill-ok" />
-          </g>
-        ))}
-
       {spots.map((s) => {
         const on = selected === s.id;
         return (
@@ -171,6 +163,15 @@ function Plan({
           </g>
         );
       })}
+
+      {/* after the spots, so the screen outline does not hide them */}
+      {showBosses &&
+        BOSSES.map(([bx, bz], i) => (
+          <g key={i} pointerEvents="none">
+            <circle cx={X0 + bx} cy={y + bz} r={4} fill="none" className="stroke-ok" strokeWidth={1.2} />
+            <circle cx={X0 + bx} cy={y + bz} r={1.4} className="fill-ok" />
+          </g>
+        ))}
     </g>
   );
 }
